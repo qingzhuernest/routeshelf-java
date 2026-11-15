@@ -82,6 +82,9 @@
     </style>
     <style name="Widget.GDirect.NewFile" parent="Widget.Material3.ExtendedFloatingActionButton.Icon.Primary">
         <item name="shapeAppearance">@style/ShapeAppearance.GDirect.NewFile</item>
+        <item name="backgroundTint">@color/action_container</item>
+        <item name="android:textColor">@color/action_content</item>
+        <item name="iconTint">@color/action_content</item>
     </style>
     <style name="ShapeAppearance.GDirect.NewFile" parent="">
         <item name="cornerFamily">rounded</item>

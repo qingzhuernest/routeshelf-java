@@ -16,17 +16,19 @@
 
 登录/恢复在独立滚动面板展示，错误/进度在固定区域。连接、账户授权和实际文件下载使用各自证据；缓存 IP 不代表当前连通，根路径响应不代表文件下载完成。进入连接页不自动扫描，检测由应用持有，旋转/返回不重启；取消完成前不重启，传输中不允许清线重检。VPN 存在有文字提示，验证五分钟后提示重检。账户摘要在各入口复用同一状态文案。
 
-传输进度固定在浏览页底部导航上方，长状态限制两行，详情使用独立 TransferActivity。该页没有输入框，直接展示当前/最近一次进程内任务；完成下载主动作是打开文件，进行中可停止，失败可查看日志。空状态只有一个通过链接下载入口，不伪造历史或进度。公开下载表单独立使用 activity_transfers.xml，输入、粘贴、主下载、高级 IP；不自动聚焦弹键盘。开始后进入详情，返回已有表单保留输入。
+传输进度在浏览页底部导航上方的描边面板中，长状态限制两行；完成后显示简短结果并可关闭提示，详情仍可从主菜单进入。选择文件时隐藏传输面板与新建按钮，避免上下文操作互相争抢。详情使用独立 TransferActivity。该页没有输入框，直接展示当前/最近一次进程内任务；完成下载主动作是打开文件，进行中可停止，失败可查看日志。空状态只有一个通过链接下载入口，不伪造历史或进度。公开下载表单独立使用 activity_transfers.xml，输入、粘贴、主下载、高级 IP；不自动聚焦弹键盘。开始后进入详情，返回已有表单保留输入。
 
 ## 组件与配色
 
-values/styles.xml 定义共用 Material 组件样式；values/colors.xml 和 values-night/colors.xml 定义完整角色。白色/中性深色文件表面、浅灰蓝搜索/导航、蓝色主动作和浅蓝选中态，不继承默认紫色 secondary/tertiary。新建使用 16dp 圆角浅蓝 Extended FAB。主操作实心，分页/重试/查看传输使用文字按钮，必要次操作保留描边；表单/详情按钮按内容宽度排列。
+values/styles.xml 定义共用 Material 组件样式；values/colors.xml 和 values-night/colors.xml 定义完整角色。白色/中性深色文件表面、浅灰蓝搜索/导航、蓝色主动作和浅蓝选中态，不继承默认紫色 secondary/tertiary。新建使用 16dp 圆角蓝色实心 Extended FAB，日夜主题保留原生禁用状态。下载所选使用实心主按钮，取消选择、查看传输使用描边按钮；分页等低强调动作使用文字按钮。底部导航的选中标记统一为蓝色系，避免青色与其他控件混杂。
+
+多选使用原生 MaterialCheckBox 显示勾选/未勾选，每行的浅底圆角留有间距，不把相邻条目连成整块。文件图标和行留白与文本使用相同行为；更多菜单保持独立。设置的操作行带右箭头；账户状态、保存位置、版本使用不可点击的标签/值排版。分组标题为中性色，不充当蓝色操作。搜索使用单一占位提示，不在聚焦时再浮动一行。连接页先展示总状态与检测按钮，再展示账户、云盘、下载结果；IPv6 与路由等放在默认收起的技术详情中，VPN 提示保留可见。
 
 保留 Material 按下、禁用、焦点与波纹状态，控件至少 48dp。采用实际系统栏/IME insets、sp 文字、可增长内容及大屏宽度约束。错误和选中态不只靠颜色表达。日志页是工具栏、说明、复制/保存和可选择等宽文本，刷新/清空放菜单，不在阅读时自动整页刷新。
 
 底部系统留白由独立的非交互 View 填充，和 BottomNavigationView 同用 colorSurfaceContainer；页面主体保持 colorSurface。系统导航栏及分隔线同色，避免用户截图中的白色断层。键盘显示时收起该留白，按 IME 高度避让；日夜色值、选中态和按钮颜色保持。0.8.6 为局部底色修复；1.0.0-preview 按维护者要求将显示名改为 RouteShelf，主色和导航层级保持，新包的设备截图仍待复核。
 
-参考 Google Material Android 1.13.0 [按钮](https://github.com/material-components/material-components-android/blob/1.13.0/docs/components/Button.md)和[底部导航](https://github.com/material-components/material-components-android/blob/1.13.0/docs/components/BottomNavigation.md)。静态颜色计算中，日夜各 9 组关键文字/背景均超过 4.5:1；主操作为 6.39:1 / 7.50:1，导航容器文字为 13.18:1 / 7.20:1。
+参考 Google Material Android 1.13.0 [按钮](https://github.com/material-components/material-components-android/blob/1.13.0/docs/components/Button.md)和[底部导航](https://github.com/material-components/material-components-android/blob/1.13.0/docs/components/BottomNavigation.md)。静态颜色计算中，日夜各 9 组关键文字/背景均超过 4.5:1；主操作为 6.39:1 / 7.50:1，1.0.4 导航容器文字为 12.57:1 / 8.20:1，选中行主文字为 14.80:1 / 9.78:1，次文字为 8.44:1 / 7.36:1。
 
 ## 验证范围
 

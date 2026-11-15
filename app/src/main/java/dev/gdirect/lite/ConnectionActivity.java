@@ -37,7 +37,7 @@ public final class ConnectionActivity extends AppCompatActivity {
             android.graphics.Insets bars=android.os.Build.VERSION.SDK_INT>=30?insets.getInsets(android.view.WindowInsets.Type.systemBars()|android.view.WindowInsets.Type.displayCutout()):insets.getSystemWindowInsets();
             view.setPadding(bars.left,bars.top,bars.right,bars.bottom);return insets.consumeSystemWindowInsets();
         });root.requestApplyInsets();
-        int side=Math.round((24+Math.max(0,(getResources().getConfiguration().screenWidthDp-600)/2))*getResources().getDisplayMetrics().density);
+        int side=Math.round((20+Math.max(0,(getResources().getConfiguration().screenWidthDp-600)/2))*getResources().getDisplayMetrics().density);
         View content=findViewById(R.id.connection_content);content.setPadding(side,content.getPaddingTop(),side,content.getPaddingBottom());
         ((com.google.android.material.appbar.MaterialToolbar)findViewById(R.id.connection_toolbar)).setNavigationOnClickListener(v->finish());
         headline=findViewById(R.id.connection_headline);phase=findViewById(R.id.connection_phase);account=findViewById(R.id.connection_account_value);
@@ -54,7 +54,8 @@ public final class ConnectionActivity extends AppCompatActivity {
         View technical=findViewById(R.id.connection_technical_panel);technical.setVisibility(technicalExpanded?View.VISIBLE:View.GONE);
         MaterialButton toggle=findViewById(R.id.connection_technical_toggle);
         toggle.setText(technicalExpanded?"收起技术详情":getString(R.string.ui_technical_details));
-        toggle.setOnClickListener(v->{technicalExpanded=!technicalExpanded;technical.setVisibility(technicalExpanded?View.VISIBLE:View.GONE);toggle.setText(technicalExpanded?"收起技术详情":getString(R.string.ui_technical_details));});
+        toggle.setIconResource(technicalExpanded?R.drawable.ic_collapse:R.drawable.ic_expand);
+        toggle.setOnClickListener(v->{technicalExpanded=!technicalExpanded;technical.setVisibility(technicalExpanded?View.VISIBLE:View.GONE);toggle.setText(technicalExpanded?"收起技术详情":getString(R.string.ui_technical_details));toggle.setIconResource(technicalExpanded?R.drawable.ic_collapse:R.drawable.ic_expand);});
         render();
     }
     private String age(ConnectionHealth.Result result){
@@ -79,8 +80,8 @@ public final class ConnectionActivity extends AppCompatActivity {
         text(api,ConnectionText.service(health.api,false));text(download,ConnectionText.service(health.download,true));color(api,health.api);color(download,health.download);
         text(apiTime,age(health.api));text(downloadTime,age(health.download));
         text(mode,(net.connectionMode()==0?"仅 Google 直连":net.connectionMode()==1?"允许已知第三方中转":"系统网络")
-            +"\n"+net.ipv6Summary()
             +(net.vpnActive()?"\n设备 VPN 已开启，实际流量可能经过 VPN":""));
+        text(findViewById(R.id.connection_network_details),net.ipv6Summary());
         boolean connecting=health.api.state==ConnectionHealth.State.CHECKING||health.download.state==ConnectionHealth.State.CHECKING;
         String step;
         if(!health.online)step="请先连接 Wi-Fi 或移动网络。";
@@ -95,7 +96,7 @@ public final class ConnectionActivity extends AppCompatActivity {
         else if(state.state==ConnectionCheck.State.CANCELLED)step="检测已取消。已完成的结果保留，可随时重新检测。";
         else if(state.state==ConnectionCheck.State.FAILED&&health.api.state!=ConnectionHealth.State.READY)step="检测未全部通过，请查看下面的分项状态或连接日志。";
         else if(state.state==ConnectionCheck.State.SUCCEEDED)step="线路检测完成。实际文件下载结果会单独更新。";
-        else step="浏览或下载时自动更新，也可主动检测；离开此页不会停止检测。";
+        else step="浏览与下载时会自动连接，无需先手动检测。";
         text(phase,step);progress.setVisibility(state.active()||restoring||connecting?View.VISIBLE:View.GONE);
         boolean transfer=DownloadService.snapshot.active;
         text(check,state.state==ConnectionCheck.State.CANCELLING?"正在取消…":state.active()?"取消检测":transfer?"传输完成后可检测":

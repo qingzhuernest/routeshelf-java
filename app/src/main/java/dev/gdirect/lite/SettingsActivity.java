@@ -126,18 +126,24 @@ public final class SettingsActivity extends AppCompatActivity {
         private SettingsActivity host(){return (SettingsActivity)requireActivity();}
         private androidx.preference.PreferenceCategory category(String title){
             androidx.preference.PreferenceCategory group=new androidx.preference.PreferenceCategory(requireContext());
-            group.setTitle(title);group.setIconSpaceReserved(false);getPreferenceScreen().addPreference(group);return group;
+            group.setTitle(title);group.setLayoutResource(R.layout.view_settings_section);
+            group.setIconSpaceReserved(false);getPreferenceScreen().addPreference(group);return group;
         }
         private androidx.preference.Preference row(androidx.preference.PreferenceCategory group,String title,String summary,Runnable action){
             androidx.preference.Preference row=new androidx.preference.Preference(requireContext());row.setTitle(title);row.setSummary(summary);
             row.setIconSpaceReserved(false);row.setPersistent(false);row.setSelectable(action!=null);
-            if(action!=null)row.setOnPreferenceClickListener(p->{action.run();return true;});group.addPreference(row);return row;
+            if(action!=null){
+                row.setWidgetLayoutResource(R.layout.view_settings_chevron);
+                row.setOnPreferenceClickListener(p->{action.run();return true;});
+            }else row.setLayoutResource(R.layout.view_settings_information);
+            group.addPreference(row);return row;
         }
         @Override public void onCreatePreferences(Bundle state,String rootKey){
             if(state!=null)pendingMode=state.getInt("pending_connection_mode",-1);
             setPreferenceScreen(getPreferenceManager().createPreferenceScreen(requireContext()));
             androidx.preference.PreferenceCategory connection=category("连接");
             mode=new androidx.preference.ListPreference(requireContext());mode.setKey("connection_mode_ui");mode.setPersistent(false);
+            mode.setWidgetLayoutResource(R.layout.view_settings_chevron);
             mode.setTitle("连接方式");mode.setDialogTitle("连接方式");mode.setIconSpaceReserved(false);
             mode.setEntries(new String[]{"仅 Google 直连","允许已知中转","系统网络"});mode.setEntryValues(new String[]{"0","1","2"});
             mode.setOnPreferenceChangeListener((p,value)->{
@@ -161,6 +167,7 @@ public final class SettingsActivity extends AppCompatActivity {
             revokeAccount=row(accounts,"撤销 Google 授权","同时撤销此应用的 Google 访问权限",()->host().accountAction("revoke"));
             androidx.preference.PreferenceCategory transfers=category("下载");
             workers=new androidx.preference.ListPreference(requireContext());workers.setTitle("并行连接数");workers.setDialogTitle("下载并行连接数");
+            workers.setWidgetLayoutResource(R.layout.view_settings_chevron);
             workers.setKey("transfer_workers_ui");workers.setPersistent(false);workers.setIconSpaceReserved(false);
             workers.setEntries(new String[]{"1 条 · 稳妥","4 条 · 推荐","8 条 · 实验"});workers.setEntryValues(new String[]{"1","4","8"});
             workers.setOnPreferenceChangeListener((p,value)->{requireContext().getSharedPreferences("transfer-settings",MODE_PRIVATE).edit()

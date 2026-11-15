@@ -171,4 +171,8 @@
     <string name="settings_title">设置</string>
     <string name="connection_logs">连接日志与反馈</string>
     <string name="connection_logs_explanation">日志仅保存在本机，包含连接阶段、远端 IP、耗时和错误类型。复现问题后刷新，再复制或保存文本发来反馈。不会记录令牌、账户、文件名或私人链接。</string>
+    <string name="ui_dismiss">关闭提示</string>
+    <string name="ui_transfer_finished">传输已完成</string>
+    <string name="ui_selected">已选择</string>
+    <string name="ui_not_selected">未选择</string>
 </resources>

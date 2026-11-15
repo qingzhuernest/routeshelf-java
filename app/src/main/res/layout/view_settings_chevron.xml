@@ -1,0 +1,5 @@
+<androidx.appcompat.widget.AppCompatImageView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="24dp" android:layout_height="24dp"
+    android:layout_marginStart="12dp" android:duplicateParentState="true"
+    android:src="@drawable/ic_connection_next" app:tint="@color/preference_accessory"
+    android:importantForAccessibility="no" android:contentDescription="@null" />

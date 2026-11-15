@@ -5,8 +5,9 @@
     <color name="drive_on_primary_container">#041E49</color>
     <color name="drive_secondary">#00639B</color>
     <color name="drive_on_secondary">#FFFFFF</color>
-    <color name="drive_secondary_container">#C2E7FF</color>
-    <color name="drive_on_secondary_container">#001D35</color>
+    <color name="drive_secondary_container">#D3E3FD</color>
+    <color name="drive_on_secondary_container">#041E49</color>
+    <color name="drive_selection_surface">#EEF3FC</color>
     <color name="drive_tertiary">#146C2E</color>
     <color name="drive_on_tertiary">#FFFFFF</color>
     <color name="drive_tertiary_container">#C4EED0</color>
