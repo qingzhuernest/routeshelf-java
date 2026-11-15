@@ -105,7 +105,7 @@ public final class DownloadService extends Service {
     @Override public IBinder onBind(Intent intent) { return null; }
     @Override public void onCreate() {
         super.onCreate();
-        NotificationChannel channel = new NotificationChannel(CHANNEL, "RouteShelf Java 文件传输", NotificationManager.IMPORTANCE_LOW);
+        NotificationChannel channel = new NotificationChannel(CHANNEL, "RouteShelf 文件传输", NotificationManager.IMPORTANCE_LOW);
         channel.setDescription("显示文件传输进度");
         getSystemService(NotificationManager.class).createNotificationChannel(channel);
         // No private transfer survives process death. Remove abandoned private temporary content.
@@ -165,7 +165,7 @@ public final class DownloadService extends Service {
                 } else {
                     String mimeAndUri = driveId == null ? download(link, manualIp, workers) : downloadPrivate(driveId, driveSession,workers);
                     String[] parts = mimeAndUri.split("\\|", 2);
-                    outcome = new Snapshot("下载完成，文件已保存到 下载/RouteShelf Java", bytes.get(), bytes.get(), 0,
+                    outcome = new Snapshot("下载完成，文件已保存到 下载/RouteShelf", bytes.get(), bytes.get(), 0,
                         false, true, parts[1], parts[0]);
                 }
             } catch (Exception ex) {
@@ -515,7 +515,7 @@ public final class DownloadService extends Service {
         p.setProperty("completed", Base64.getEncoder().encodeToString(bits.toByteArray()));
         File temp = new File(meta.getParentFile(), meta.getName() + ".tmp");
         try (FileOutputStream out = new FileOutputStream(temp)) {
-            p.store(out, "RouteShelf Java resumable chunks");
+            p.store(out, "RouteShelf resumable chunks");
             out.getFD().sync();
         }
         Files.move(temp.toPath(), meta.toPath(), StandardCopyOption.REPLACE_EXISTING);
@@ -529,7 +529,7 @@ public final class DownloadService extends Service {
         ContentValues values = new ContentValues();
         values.put(MediaStore.Downloads.DISPLAY_NAME, displayName);
         values.put(MediaStore.Downloads.MIME_TYPE, mime);
-        values.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/RouteShelf Java");
+        values.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/RouteShelf");
         values.put(MediaStore.Downloads.IS_PENDING, 1);
         Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
         if (uri == null) throw new IOException("无法保存到系统下载目录");

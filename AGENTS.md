@@ -2,7 +2,7 @@
 
 ## Scope and provenance
 
-Maintain RouteShelf Java as an independently implemented Google Drive client for Android. Support verified Google data connections in addition to system networking. See docs/PRODUCT.md for the current platform scope.
+Maintain RouteShelf as an independently implemented Google Drive client for Android. Support verified Google data connections in addition to system networking. See docs/PRODUCT.md for the current platform scope.
 
 Do not copy, translate, rewrite section by section, import, compile, vendor or patch mizorewww/gdirect's GPL source, aria2 patches, native binaries, tests, IP seeds, assets or documentation. Use Android SDK, official Google APIs, public protocols and original implementation/tests. Reading the reference does not authorize importing its implementation. Standard properly licensed dependencies are allowed with reviewed notices. Do not imply Google or upstream author endorsement.
 
@@ -10,7 +10,7 @@ Project-owned source is GPL-3.0-only. See docs/LICENSING.md for the Android link
 
 ## Android behavior and verification
 
-2.0/code 27 displays RouteShelf Java and preserves browsing/search/paging/sorting, shared drives/shortcuts, explicit opt-in file management/sharing/trash, native previews and exports, foreground uploads/downloads, and Material Drive-style navigation with a standalone unified SettingsActivity. Java IPv6 support remains; manual rechecks no longer reset live routes, diagnostics explain IPv6 eligibility, and the browser bottom system inset matches its navigation surface. See docs/IPV6.md, docs/PRODUCT.md, docs/design/ANDROID.md, docs/ACCEPTANCE.md and docs/DIRECT_NETWORK.md.
+2.0/code 28 displays RouteShelf and preserves browsing/search/paging/sorting, shared drives/shortcuts, explicit opt-in file management/sharing/trash, native previews and exports, foreground uploads/downloads, and Material Drive-style navigation with a standalone unified SettingsActivity. Java IPv6 support remains; manual rechecks no longer reset live routes, diagnostics explain IPv6 eligibility, and the browser bottom system inset matches its navigation surface. See docs/IPV6.md, docs/PRODUCT.md, docs/design/ANDROID.md, docs/ACCEPTANCE.md and docs/DIRECT_NETWORK.md.
 
 Network implementation: independent GTS-only trust store, normal/no-SNI/fixed g.cn TLS identity with logical Host separation, official non-Cloud IPv4 range filtering (a small attributed three-/24 bootstrap subset when the official catalog is unavailable), fast candidates before bounded expanded TCP discovery, up to eight verified IP/TLS combinations, explicit opt-in known relay, and checked media-only Google content redirects without credentials. Default remains Google-only. When relay consent exists, verify the fixed relay before blocking on official range/DNS discovery; successful preferred verification returns immediately, failure has a 5.5s/quarter-budget bound before Google fallback. Never silently enable relay consent. No arbitrary SNI, arbitrary relay, certificate forgery or trust-all fallback. Bundled public roots retain MPL-2.0, see docs/TRUST_ROOTS.md.
 
@@ -26,7 +26,7 @@ Navigation rendering must never dispatch listing requests. Guard both Material s
 
 ## Signing and delivery continuity
 
-The owner requested the repository name routeshelf-java and the display name RouteShelf Java everywhere in current presentation, with version 2.0. Launcher/title, notifications, privacy heading, log exports, build artifact names, Windows project/executable names and current documentation follow this name. New Android downloads use Downloads/RouteShelf Java; existing files are not moved or deleted. Preserve Java namespace, applicationId, OAuth client, retained key, notification channel ID and Windows DPAPI profile path for compatibility. Legal attribution, existing linking permission, reference URLs and dated history retain their original wording. See docs/BRANDING.md. The release remains a preview.
+The owner corrected the display name to RouteShelf, without a Java suffix; keep visible version 2.0 and increment versionCode for compatible updates. The existing repository URL remains routeshelf-java. Launcher/title, notifications, privacy heading, log exports, build artifact names, Windows window titles and current documentation follow this name. Existing technical project identifiers are not display names. New Android downloads use Downloads/RouteShelf; existing files are not moved or deleted. Preserve Java namespace, applicationId, OAuth client, retained key, notification channel ID and Windows DPAPI profile path for compatibility. Legal attribution, existing linking permission, reference URLs and dated history retain their original wording. See docs/BRANDING.md. The release remains a preview.
 
 Manual connection checks must use DirectRoutes.check to freshly validate cached endpoints without resetting global route generation, evicting live pools or cancelling directory requests. Cancellation and cache-storage failure retain healthy routes; genuine probe failure may reject that endpoint and use bounded fallback. IPv6 eligibility/reason and A/AAAA counts are typed diagnostics; never add local addresses/interfaces or private request data. APP_START code is versionCode; exported headers describe the current build while retained entries may be older.
 

@@ -1,5 +1,5 @@
 <resources>
-    <string name="probe_title">RouteShelf Java 安装检查</string>
+    <string name="probe_title">RouteShelf 安装检查</string>
     <string name="probe_refresh">重新读取安装信息</string>
     <string name="diagnostics_copy">复制诊断信息</string>
     <string name="probe_explanation">此工具只检查当前用户空间中已安装的旧主包版本、公开签名及诊断资源标记。它可与原应用并存，不进行登录、不读取账号或应用私有数据，也没有 INTERNET 联网权限。点击复制后，可将结果用于核对实际安装包。</string>

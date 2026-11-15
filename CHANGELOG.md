@@ -6,6 +6,11 @@
 - 重整首页、安装与贡献指南，将 Android 设计、产品范围和旧版本资料归入文档目录。
 - 当前项目自有源码改用 GPL-3.0-only。历史版本的授权、第三方组件条款和 Android 的 Google Play 服务链接例外见 [许可证与归属](docs/LICENSING.md)。
 
+## 2.0（versionCode 28，名称修正）
+
+- 按维护者更正，将应用展示名改为 RouteShelf，移除 Java 后缀；启动器、通知、隐私说明、下载目录、日志和窗口标题同步。
+- 可见版本仍为 2.0，内部版本码增至 28，沿用原包名和签名，可覆盖 code 27。已有文件和账户数据保留。
+
 ## 2.0（versionCode 27，预览版）
 
 - 按维护者要求统一当前展示名为 RouteShelf Java，仓库/项目名为 routeshelf-java；同步通知、日志、隐私说明、工件和 Windows 程序名称。新下载保存到 Downloads/RouteShelf Java，既有文件和登录身份保留。

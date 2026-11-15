@@ -1,11 +1,11 @@
 # 项目命名
 
 - GitHub 仓库、Gradle 根项目：`routeshelf-java`。
-- 应用启动器、页面标题、通知、隐私说明和日志报告：**RouteShelf Java**。
-- 当前 Android 版本：**2.0**，内部版本码 **27**，仍为开发预览。
-- 工件、日志导出文件使用 `routeshelf-java-` 前缀。
-- 新下载目录：`Downloads/RouteShelf Java`。旧下载不搬动、不删除，已有文件仍可由其系统 URI 打开。
-- Windows 程序/项目：`RouteShelf.Java.Windows`，共享组件/测试：`RouteShelf.Java.Core`、`RouteShelf.Java.Tests`。
+- 应用启动器、页面标题、通知、隐私说明和日志报告：**RouteShelf**。
+- 当前 Android 版本：**2.0**，内部版本码 **28**，仍为开发预览。
+- 工件、日志导出文件使用 `routeshelf-` 前缀；应用显示名不加编程语言后缀。
+- 新下载目录：`Downloads/RouteShelf`。旧下载不搬动、不删除，已有文件仍可由其系统 URI 打开。
+- Windows 窗口显示名：**RouteShelf**；内部工程标识：`RouteShelf.Java.Windows`，共享组件/测试：`RouteShelf.Java.Core`、`RouteShelf.Java.Tests`。
 
 ## 搜索旧名称时保留的兼容内容
 

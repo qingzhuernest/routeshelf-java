@@ -1,6 +1,6 @@
-# RouteShelf Java Windows development preview
+# RouteShelf Windows development preview
 
-Optional read-only Windows frontend using the repository's existing Java core directly. Network/TLS/discovery, Drive API, public-share parsing and integrity policies remain in app/src/main/java. The Windows adapter does not replace RouteShelf Java's current Android IPv6 implementation, branding, package name, OAuth registration or signer.
+Optional read-only Windows frontend using the repository's existing Java core directly. Network/TLS/discovery, Drive API, public-share parsing and integrity policies remain in app/src/main/java. The Windows adapter does not replace RouteShelf's current Android IPv6 implementation, branding, package name, OAuth registration or signer.
 
 ## Build and validation
 
@@ -20,7 +20,7 @@ Earlier verification against upstream 20e872b8b2935521003c98c85a2278a9ed6817a7: 
 
 The WPF frontend supports read-only folder browsing, search, pagination, downloads/exports and public single-file share downloads without login. Desktop OAuth uses the system browser, state and PKCE; fixed Google token exchange runs through the same Java direct transport. First authorization and expired/revoked grants can still require browser connectivity. Google External Testing grants requesting Drive scope can expire after seven days.
 
-Windows current-user DPAPI encrypts refresh credentials and desktop OAuth configuration; access tokens remain in memory. The existing local prototype profile path documented in [branding compatibility](../docs/BRANDING.md) is retained for credential compatibility; the executable and visible app use RouteShelf Java. Disconnect removes the local encrypted profile. Android's RememberedAuthorization and Google Play SDK flows are unaffected.
+Windows current-user DPAPI encrypts refresh credentials and desktop OAuth configuration; access tokens remain in memory. The existing local prototype profile path documented in [branding compatibility](../docs/BRANDING.md) is retained for credential compatibility; the executable and visible app use RouteShelf. Disconnect removes the local encrypted profile. Android's RememberedAuthorization and Google Play SDK flows are unaffected.
 
 Communication is over private parent/child pipes, never bearer tokens in argv or logs. The shell checks Java dependency hashes against an embedded manifest, rejects unknown JARs, bounds response reads, and restarts the child after protocol errors. Hash checks are not Authenticode signing or protection against malware under the same Windows user.
 

@@ -1,6 +1,6 @@
 # 产品范围
 
-RouteShelf Java 面向 Android 上的 Google Drive 日常文件操作，包括浏览、预览、管理、传输及公开单文件下载。
+RouteShelf 面向 Android 上的 Google Drive 日常文件操作，包括浏览、预览、管理、传输及公开单文件下载。
 
 Google 账号授权和数据连接是两条路径。授权使用平台支持的 OAuth 流程。数据连接可尝试经 TLS 验证的 Google 端点，第三方中转需要明确同意。账号可用、API 可达和文件传输成功分别显示。
 
