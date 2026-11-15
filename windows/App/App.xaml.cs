@@ -1,3 +1,3 @@
 using System.Windows;
-namespace GDirect.Windows;
+namespace RouteShelf.Java.Windows;
 public partial class App : Application { }

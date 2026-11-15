@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text.Json;
 
-namespace GDirect;
+namespace RouteShelf.Java;
 public sealed record DesktopProfile(DesktopConfig Configuration,string RefreshToken);
 
 // Windows DPAPI, current user only. Neither access tokens nor plaintext JSON are persisted.

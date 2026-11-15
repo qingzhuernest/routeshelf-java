@@ -1,1 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk"><ItemGroup><EmbeddedResource Include="../dependencies.json" LogicalName="GDirect.Dependencies.json" /></ItemGroup></Project>

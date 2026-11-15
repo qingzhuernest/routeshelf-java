@@ -1,2 +1,2 @@
 using System.Runtime.CompilerServices;
-[assembly: InternalsVisibleTo("GDirect.Tests")]
+[assembly: InternalsVisibleTo("RouteShelf.Java.Tests")]

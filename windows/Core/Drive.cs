@@ -1,5 +1,5 @@
 using System.Text.Json;
-namespace GDirect;
+namespace RouteShelf.Java;
 public sealed record DriveFile(string Id,string Name,string MimeType,long? Size,string? Md5,string Modified,bool CanDownload)
 {
     public bool IsFolder=>MimeType=="application/vnd.google-apps.folder";

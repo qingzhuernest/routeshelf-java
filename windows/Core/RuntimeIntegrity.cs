@@ -1,11 +1,11 @@
 using System.Reflection;
 using System.Security.Cryptography;
 using System.Text.Json;
-namespace GDirect;
+namespace RouteShelf.Java;
 internal static class RuntimeIntegrity
 {
     internal static string VerifiedClasspath(string directory){
-        using var resource=typeof(RuntimeIntegrity).Assembly.GetManifestResourceStream("GDirect.Dependencies.json")??throw new ClientFailure("缺少组件校验信息，请重新解压完整程序。");
+        using var resource=typeof(RuntimeIntegrity).Assembly.GetManifestResourceStream("RouteShelf.Java.Dependencies.json")??throw new ClientFailure("缺少组件校验信息，请重新解压完整程序。");
         using var json=JsonDocument.Parse(resource);var expected=new HashSet<string>(StringComparer.OrdinalIgnoreCase);var paths=new List<string>();
         foreach(var entry in json.RootElement.EnumerateArray()){
             string name=entry.GetProperty("file").GetString()!;

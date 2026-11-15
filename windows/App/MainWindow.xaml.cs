@@ -5,7 +5,7 @@ using System.Windows;
 using System.Windows.Input;
 using Microsoft.Win32;
 
-namespace GDirect.Windows;
+namespace RouteShelf.Java.Windows;
 public partial class MainWindow : Window
 {
     private readonly GoogleTransport transport;

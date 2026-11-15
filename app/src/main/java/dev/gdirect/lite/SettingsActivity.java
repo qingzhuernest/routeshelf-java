@@ -172,7 +172,7 @@ public final class SettingsActivity extends AppCompatActivity {
             workers.setEntries(new String[]{"1 条 · 稳妥","4 条 · 推荐","8 条 · 实验"});workers.setEntryValues(new String[]{"1","4","8"});
             workers.setOnPreferenceChangeListener((p,value)->{requireContext().getSharedPreferences("transfer-settings",MODE_PRIVATE).edit()
                 .putInt("workers",Integer.parseInt(value.toString())).apply();render();return false;});transfers.addPreference(workers);
-            row(transfers,"保存位置","下载/GDirect Lite",null);
+            row(transfers,"保存位置","下载/RouteShelf Java",null);
             androidx.preference.PreferenceCategory about=category("关于");
             row(about,"隐私说明","账户、文件与本机日志的使用方式",()->host().showPrivacy());
             row(about,"应用与授权诊断","版本、签名和 Google 授权状态",()->host().showDiagnostics());

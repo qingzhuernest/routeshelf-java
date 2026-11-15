@@ -1,4 +1,4 @@
-namespace GDirect;
+namespace RouteShelf.Java;
 
 // The window derives login availability from the same typed state used by request failures.
 public sealed class AccountState

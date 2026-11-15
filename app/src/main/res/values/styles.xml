@@ -50,43 +50,43 @@
         <item name="android:windowBackground">@color/drive_surface</item>
         <item name="android:windowLightStatusBar">@bool/drive_light_system_bars</item>
         <item name="android:windowLightNavigationBar">@bool/drive_light_system_bars</item>
-        <item name="materialButtonStyle">@style/Widget.GDirect.Button</item>
-        <item name="materialButtonOutlinedStyle">@style/Widget.GDirect.Button.Outlined</item>
-        <item name="borderlessButtonStyle">@style/Widget.GDirect.Button.Text</item>
-        <item name="bottomNavigationStyle">@style/Widget.GDirect.Navigation</item>
-        <item name="extendedFloatingActionButtonStyle">@style/Widget.GDirect.NewFile</item>
+        <item name="materialButtonStyle">@style/Widget.RouteShelfJava.Button</item>
+        <item name="materialButtonOutlinedStyle">@style/Widget.RouteShelfJava.Button.Outlined</item>
+        <item name="borderlessButtonStyle">@style/Widget.RouteShelfJava.Button.Text</item>
+        <item name="bottomNavigationStyle">@style/Widget.RouteShelfJava.Navigation</item>
+        <item name="extendedFloatingActionButtonStyle">@style/Widget.RouteShelfJava.NewFile</item>
     </style>
     <style name="MainTheme" parent="DriveTheme">
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
     </style>
-    <style name="Widget.GDirect.Button" parent="Widget.Material3.Button">
+    <style name="Widget.RouteShelfJava.Button" parent="Widget.Material3.Button">
         <item name="android:minHeight">48dp</item>
         <item name="android:textAllCaps">false</item>
     </style>
-    <style name="Widget.GDirect.Button.Outlined" parent="Widget.Material3.Button.OutlinedButton">
+    <style name="Widget.RouteShelfJava.Button.Outlined" parent="Widget.Material3.Button.OutlinedButton">
         <item name="android:minHeight">48dp</item>
         <item name="android:textAllCaps">false</item>
     </style>
-    <style name="Widget.GDirect.Button.Text" parent="Widget.Material3.Button.TextButton">
+    <style name="Widget.RouteShelfJava.Button.Text" parent="Widget.Material3.Button.TextButton">
         <item name="android:minHeight">48dp</item>
         <item name="android:textAllCaps">false</item>
     </style>
-    <style name="Widget.GDirect.Navigation" parent="Widget.Material3.BottomNavigationView">
+    <style name="Widget.RouteShelfJava.Navigation" parent="Widget.Material3.BottomNavigationView">
         <item name="backgroundTint">?attr/colorSurfaceContainer</item>
         <item name="elevation">0dp</item>
-        <item name="itemActiveIndicatorStyle">@style/Widget.GDirect.Navigation.Indicator</item>
+        <item name="itemActiveIndicatorStyle">@style/Widget.RouteShelfJava.Navigation.Indicator</item>
     </style>
-    <style name="Widget.GDirect.Navigation.Indicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+    <style name="Widget.RouteShelfJava.Navigation.Indicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
         <item name="android:color">?attr/colorSecondaryContainer</item>
     </style>
-    <style name="Widget.GDirect.NewFile" parent="Widget.Material3.ExtendedFloatingActionButton.Icon.Primary">
-        <item name="shapeAppearance">@style/ShapeAppearance.GDirect.NewFile</item>
+    <style name="Widget.RouteShelfJava.NewFile" parent="Widget.Material3.ExtendedFloatingActionButton.Icon.Primary">
+        <item name="shapeAppearance">@style/ShapeAppearance.RouteShelfJava.NewFile</item>
         <item name="backgroundTint">@color/action_container</item>
         <item name="android:textColor">@color/action_content</item>
         <item name="iconTint">@color/action_content</item>
     </style>
-    <style name="ShapeAppearance.GDirect.NewFile" parent="">
+    <style name="ShapeAppearance.RouteShelfJava.NewFile" parent="">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">16dp</item>
     </style>

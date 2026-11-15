@@ -32,7 +32,7 @@
                 android:textAppearance="?attr/textAppearanceTitleMedium" android:accessibilityHeading="true" />
             <TextView android:id="@+id/connection_account_value" android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:layout_marginTop="4dp" android:textAppearance="?attr/textAppearanceBodyMedium" android:textColor="?attr/colorOnSurfaceVariant" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/connection_account_action" style="@style/Widget.GDirect.Button.Outlined"
+            <com.google.android.material.button.MaterialButton android:id="@+id/connection_account_action" style="@style/Widget.RouteShelfJava.Button.Outlined"
                 android:layout_width="wrap_content" android:layout_height="wrap_content" android:minHeight="48dp" android:textAllCaps="false"
                 android:text="@string/drive_connect" />
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp"
@@ -52,11 +52,11 @@
                 android:textAppearance="?attr/textAppearanceTitleMedium" android:accessibilityHeading="true" />
             <TextView android:id="@+id/connection_mode_value" android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:layout_marginTop="4dp" android:textAppearance="?attr/textAppearanceBodyMedium" android:textColor="?attr/colorOnSurfaceVariant" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/connection_settings" android:layout_marginTop="12dp" app:icon="@drawable/ic_connection_next" app:iconGravity="end" android:gravity="start|center_vertical" style="@style/Widget.GDirect.Button.Outlined"
+            <com.google.android.material.button.MaterialButton android:id="@+id/connection_settings" android:layout_marginTop="12dp" app:icon="@drawable/ic_connection_next" app:iconGravity="end" android:gravity="start|center_vertical" style="@style/Widget.RouteShelfJava.Button.Outlined"
                 android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:textAllCaps="false" android:text="@string/connection_change_mode" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/connection_logs" app:icon="@drawable/ic_connection_next" app:iconGravity="end" android:gravity="start|center_vertical" style="@style/Widget.GDirect.Button.Outlined"
+            <com.google.android.material.button.MaterialButton android:id="@+id/connection_logs" app:icon="@drawable/ic_connection_next" app:iconGravity="end" android:gravity="start|center_vertical" style="@style/Widget.RouteShelfJava.Button.Outlined"
                 android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:textAllCaps="false" android:text="@string/connection_view_logs" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/connection_technical_toggle" app:icon="@drawable/ic_expand" app:iconGravity="end" android:gravity="start|center_vertical" style="@style/Widget.GDirect.Button.Text"
+            <com.google.android.material.button.MaterialButton android:id="@+id/connection_technical_toggle" app:icon="@drawable/ic_expand" app:iconGravity="end" android:gravity="start|center_vertical" style="@style/Widget.RouteShelfJava.Button.Text"
                 android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="@string/ui_technical_details" android:textAllCaps="false" />
             <LinearLayout android:id="@+id/connection_technical_panel" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
             <TextView android:id="@+id/connection_network_details" android:layout_width="match_parent" android:layout_height="wrap_content"

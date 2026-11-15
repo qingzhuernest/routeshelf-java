@@ -2,7 +2,7 @@ using System.Net.Sockets;
 using System.Security.Authentication;
 using System.Text.Json;
 
-namespace GDirect;
+namespace RouteShelf.Java;
 
 // Only application-owned, fixed messages may be shown; never raw exception text.
 public class ClientFailure : IOException

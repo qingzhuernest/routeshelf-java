@@ -1,7 +1,7 @@
 using System.Net;
 using System.Text;
 using System.Text.Json;
-namespace GDirect;
+namespace RouteShelf.Java;
 // Windows adapter only: all actual connections execute in original Java GoogleHttp.
 public sealed class GoogleTransport : IDisposable
 {

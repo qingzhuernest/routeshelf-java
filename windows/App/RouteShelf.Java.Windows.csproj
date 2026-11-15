@@ -1,0 +1,1 @@
+<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>$(RouteShelfFramework)-windows</TargetFramework><OutputType>WinExe</OutputType><UseWPF>true</UseWPF><Version>0.2.1</Version></PropertyGroup><ItemGroup><ProjectReference Include="../Core/RouteShelf.Java.Core.csproj" /></ItemGroup></Project>

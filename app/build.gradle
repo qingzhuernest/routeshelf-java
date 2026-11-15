@@ -19,7 +19,7 @@ android {
         versionCode 27
         versionName '2.0'
         buildConfigField 'String', 'REVISION', '"' + buildRevision + '"'
-        resValue 'string', 'app_name', 'RouteShelf'
+        resValue 'string', 'app_name', 'RouteShelf Java'
     }
 
     buildFeatures { buildConfig true }
@@ -43,7 +43,7 @@ android {
             applicationIdSuffix '.preview'
             signingConfig signingConfigs.preview
             matchingFallbacks = ['debug']
-            resValue 'string', 'app_name', 'RouteShelf'
+            resValue 'string', 'app_name', 'RouteShelf Java'
         }
     }
     // Compile/lint/test without a private key, but never emit an unsigned or randomly signed preview APK.

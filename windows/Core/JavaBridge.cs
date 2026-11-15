@@ -3,7 +3,7 @@ using System.Diagnostics;
 using System.Text;
 using System.Text.Json;
 
-namespace GDirect;
+namespace RouteShelf.Java;
 
 // Secrets cross anonymous standard-I/O pipes, never arguments, env or TCP.
 internal sealed class JavaBridge : IDisposable
