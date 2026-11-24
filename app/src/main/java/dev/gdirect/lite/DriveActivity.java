@@ -34,7 +34,6 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ListView;
-import android.widget.ProgressBar;
 import android.widget.TextView;
 import com.google.android.gms.auth.api.identity.AuthorizationRequest;
 import com.google.android.gms.auth.api.identity.AuthorizationResult;
@@ -45,7 +44,17 @@ import com.google.android.gms.common.api.ApiException;
 import com.google.android.gms.common.api.Scope;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.activity.OnBackPressedCallback;
+import androidx.coordinatorlayout.widget.CoordinatorLayout;
+import com.google.android.material.appbar.MaterialToolbar;
+import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.color.MaterialColors;
+import com.google.android.material.divider.MaterialDivider;
+import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
+import com.google.android.material.navigation.NavigationBarView;
+import com.google.android.material.navigationrail.NavigationRailView;
+import com.google.android.material.progressindicator.LinearProgressIndicator;
+import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 import java.io.IOException;
@@ -70,20 +79,23 @@ public final class DriveActivity extends AppCompatActivity {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final FileAdapter adapter = new FileAdapter();
     public static final class SelectionModel extends androidx.lifecycle.ViewModel {
+        private DownloadService.Snapshot announcedTransfer;
         final dev.gdirect.lite.drive.SelectionRetention<DriveApi.FileEntry> state=new dev.gdirect.lite.drive.SelectionRetention<>();
     }
+    private SelectionModel selectionModel;
     private dev.gdirect.lite.drive.SelectionRetention<DriveApi.FileEntry> retainedSelection;
     private LinkedHashMap<String,DriveApi.FileEntry> downloadSelection;
     private long listingSession = -1;
-    private LinearLayout selectionPanel;
-    private TextView selectionCount;
-    private Button downloadSelected;
+    private MaterialToolbar toolbar, selectionToolbar;
+    private MenuItem downloadSelected;
+    private CoordinatorLayout screen;
+    private Snackbar transferFeedback;
     private TextView message, location, transfer, explanation,signInTitle;
     private LinearLayout queryRow,signInPanel,transferPanel;
     private View pathPanel;
     private android.widget.ScrollView signInScroll;
-    private com.google.android.material.bottomnavigation.BottomNavigationView navigation;
-    private com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton create;
+    private NavigationBarView navigation;
+    private ExtendedFloatingActionButton upload;
     private final dev.gdirect.lite.ui.NavigationSelection navigationSelection=new dev.gdirect.lite.ui.NavigationSelection();
     private ListView fileList;
     private EditText search;
@@ -91,8 +103,8 @@ public final class DriveActivity extends AppCompatActivity {
     private DriveApi.View currentView=DriveApi.View.FOLDER;
     private DriveApi.Sort currentSort=DriveApi.Sort.NAME;
     private String currentDrive="";
-    private Button connect, more, up, retry, transferDetails, cancelTransfer;
-    private ProgressBar loadingIndicator, transferProgress;
+    private Button connect, more, up, retry;
+    private LinearProgressIndicator loadingIndicator, transferProgress;
     private Future<?> listing;
     private String folder = "root", folderName, nextPage = "";
     private String activeSearch = "";
@@ -102,7 +114,6 @@ public final class DriveActivity extends AppCompatActivity {
     private boolean loading, authorizing, waitingResolution, wasConnected, transferActive, wasRevoking;
     private boolean editing,listingFailed,retryAppend,refreshAfterTransfer;
     private boolean managementRequested;
-    private DownloadService.Snapshot dismissedTransfer;
     private long authorizationTicket=-1;
     private RememberedAuthorization.State observedRestore=RememberedAuthorization.State.IDLE;
     private long observedMutation=MutationCoordinator.INSTANCE.revision();
@@ -151,24 +162,7 @@ public final class DriveActivity extends AppCompatActivity {
                 updateControls();
             }
             DownloadService.Snapshot s = DownloadService.snapshot;
-            boolean hasTransfer=s!=DownloadService.IDLE;
-            int percent=s.total>0?(int)Math.max(0,Math.min(100,s.done/(double)s.total*100)):0;
-            String amount=s.active&&s.total>0?getString(R.string.drive_transfer_progress,percent,
-                android.text.format.Formatter.formatShortFileSize(DriveActivity.this,s.done),
-                android.text.format.Formatter.formatShortFileSize(DriveActivity.this,s.total)):"";
-            String transferText=hasTransfer?(s.finished?getString(R.string.ui_transfer_finished):s.text)+(amount.isEmpty()?"":"\n"+amount):"";
-            // Progress remains readable on focus without repeated spoken interruptions.
-            transfer.setAccessibilityLiveRegion(s.active?View.ACCESSIBILITY_LIVE_REGION_NONE:View.ACCESSIBILITY_LIVE_REGION_POLITE);
-            if(!android.text.TextUtils.equals(transfer.getText(),transferText))transfer.setText(transferText);
-            transferPanel.setVisibility(hasTransfer&&s!=dismissedTransfer&&downloadSelection.isEmpty()?View.VISIBLE:View.GONE);
-            transfer.setVisibility(hasTransfer?View.VISIBLE:View.GONE);
-            transferProgress.setVisibility(s.active?View.VISIBLE:View.GONE);
-            transferProgress.setIndeterminate(s.active&&s.total<=0);
-            transferProgress.setContentDescription(amount.isEmpty()?s.text:amount);
-            if(s.total>0)transferProgress.setProgress((int)Math.max(0,Math.min(1000,s.done/(double)s.total*1000)));
-            transferDetails.setVisibility(hasTransfer?View.VISIBLE:View.GONE);
-            cancelTransfer.setVisibility(hasTransfer?View.VISIBLE:View.GONE);
-            cancelTransfer.setText(s.active?R.string.drive_cancel_transfer:R.string.ui_dismiss);
+            renderTransfer(s);
             if(transferActive&&!s.active)refreshAfterTransfer=true;
             if(refreshAfterTransfer&&!loading&&!editing&&DriveSession.INSTANCE.connected()) {refreshAfterTransfer=false;load(false);}
             if (transferActive != s.active) { transferActive = s.active; updateSelectionPanel(); adapter.notifyDataSetChanged(); }
@@ -177,15 +171,60 @@ public final class DriveActivity extends AppCompatActivity {
         }
     };
 
+    private void renderTransfer(DownloadService.Snapshot snapshot) {
+        boolean selecting = !downloadSelection.isEmpty();
+        transferPanel.setVisibility(snapshot.active && !selecting ? View.VISIBLE : View.GONE);
+        if (snapshot.active) {
+            if (transferFeedback != null) transferFeedback.dismiss();
+            String status = snapshot.text;
+            if (snapshot.total > 0) {
+                int percent = (int) Math.max(0, Math.min(100, snapshot.done * 100.0 / snapshot.total));
+                status += "\n" + getString(R.string.drive_transfer_progress, percent,
+                    android.text.format.Formatter.formatShortFileSize(this, snapshot.done),
+                    android.text.format.Formatter.formatShortFileSize(this, snapshot.total));
+            }
+            if (!TextUtils.equals(transfer.getText(), status)) transfer.setText(status);
+            boolean indeterminate = snapshot.total <= 0;
+            if (transferProgress.isIndeterminate() != indeterminate) {
+                transferProgress.setVisibility(View.INVISIBLE);
+                transferProgress.setIndeterminate(indeterminate);
+                transferProgress.setVisibility(View.VISIBLE);
+            }
+            if (!indeterminate) {
+                int value = (int) Math.max(0, Math.min(1000, snapshot.done * 1000.0 / snapshot.total));
+                if (transferProgress.getProgress() != value) transferProgress.setProgressCompat(value, true);
+            }
+            return;
+        }
+        if (selecting || snapshot == DownloadService.IDLE || snapshot == selectionModel.announcedTransfer) return;
+        selectionModel.announcedTransfer = snapshot;
+        CharSequence result = snapshot.finished ? getText(R.string.ui_transfer_finished) : snapshot.text;
+        transferFeedback = Snackbar.make(screen, result, Snackbar.LENGTH_LONG)
+            .setAction(R.string.drive_transfer_open, view -> openTransfers());
+        if (upload.isShown()) transferFeedback.setAnchorView(upload);
+        else if (navigation instanceof BottomNavigationView && navigation.isShown()) transferFeedback.setAnchorView(navigation);
+        transferFeedback.show();
+    }
+
+    private void openTransfers() {
+        startActivity(AppScreens.intent(this, TransferActivity.class));
+    }
+
     private int dp(int n) { return Math.round(n * getResources().getDisplayMetrics().density); }
     private TextView label(String text, int size) {
         TextView view = new TextView(this);
         view.setText(text); view.setTextSize(size);
         return view;
     }
+    private TextView materialLabel(int appearance) {
+        TextView view = new TextView(this);
+        android.util.TypedValue value = new android.util.TypedValue();
+        if (getTheme().resolveAttribute(appearance, value, true)) view.setTextAppearance(value.resourceId);
+        return view;
+    }
     private Button button(int text) {
-        Button view = text == R.string.drive_connect || text == R.string.drive_download_selected ? new MaterialButton(this)
-            : new MaterialButton(this, null, text == R.string.drive_transfer_open || text == R.string.drive_cancel_selection
+        Button view = text == R.string.drive_connect ? new MaterialButton(this)
+            : new MaterialButton(this, null, text == R.string.drive_transfer_open
                 ? com.google.android.material.R.attr.materialButtonOutlinedStyle : androidx.appcompat.R.attr.borderlessButtonStyle);
         view.setText(text); view.setAllCaps(false); view.setMinHeight(dp(48));
         return view;
@@ -221,7 +260,8 @@ public final class DriveActivity extends AppCompatActivity {
                 }
             }catch(IOException|org.json.JSONException|IllegalArgumentException error){folder="root";folderName=getString(R.string.drive_root);currentView=DriveApi.View.FOLDER;currentSort=DriveApi.Sort.NAME;currentDrive="";activeSearch="";parents.clear();}
         }
-        retainedSelection=new androidx.lifecycle.ViewModelProvider(this).get(SelectionModel.class).state;
+        selectionModel = new androidx.lifecycle.ViewModelProvider(this).get(SelectionModel.class);
+        retainedSelection = selectionModel.state;
         downloadSelection=retainedSelection.items;
         try{
             long id=DriveSession.INSTANCE.lease().id();
@@ -234,31 +274,50 @@ public final class DriveActivity extends AppCompatActivity {
         waitingResolution = saved != null && saved.getBoolean("waiting_resolution", false);
         authorizing = waitingResolution;
         androidx.core.view.WindowCompat.setDecorFitsSystemWindows(getWindow(),false);
+        screen = new CoordinatorLayout(this);
+        LinearLayout layout = new LinearLayout(this);
+        layout.setOrientation(LinearLayout.HORIZONTAL);
+        screen.addView(layout, new CoordinatorLayout.LayoutParams(-1, -1));
+        boolean wide = getResources().getConfiguration().screenWidthDp >= 600;
         LinearLayout container=column();
+        layout.addView(container, new LinearLayout.LayoutParams(0, -1, 1));
         container.setBackgroundColor(com.google.android.material.color.MaterialColors.getColor(this,com.google.android.material.R.attr.colorSurface,android.graphics.Color.WHITE));
         int navigationColor=com.google.android.material.color.MaterialColors.getColor(this,com.google.android.material.R.attr.colorSurfaceContainer,android.graphics.Color.WHITE);
         View navigationInset=new View(this);
         navigationInset.setBackgroundColor(navigationColor);
         navigationInset.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         navigationInset.setLayoutParams(new LinearLayout.LayoutParams(-1,0));
-        getWindow().setNavigationBarColor(navigationColor);
-        getWindow().setNavigationBarDividerColor(navigationColor);
+        int systemBarColor = wide ? getColor(R.color.drive_surface) : navigationColor;
+        getWindow().setNavigationBarColor(systemBarColor);
+        getWindow().setNavigationBarDividerColor(systemBarColor);
         getWindow().setNavigationBarContrastEnforced(false);
-        container.setOnApplyWindowInsetsListener((view,insets)->{
+        screen.setOnApplyWindowInsetsListener((view,insets)->{
             android.graphics.Insets bars=android.os.Build.VERSION.SDK_INT>=30
                 ?insets.getInsets(android.view.WindowInsets.Type.systemBars()|android.view.WindowInsets.Type.displayCutout())
                 :insets.getSystemWindowInsets();
             int keyboard=android.os.Build.VERSION.SDK_INT>=30?insets.getInsets(android.view.WindowInsets.Type.ime()).bottom
                 :(bars.bottom>insets.getStableInsetBottom()?bars.bottom:0);
             boolean typing=keyboard>bars.bottom||(android.os.Build.VERSION.SDK_INT<30&&keyboard>0);
-            int bottom=typing?0:bars.bottom;
+            int bottom=typing||wide?0:bars.bottom;
             android.view.ViewGroup.LayoutParams footer=navigationInset.getLayoutParams();
             if(footer.height!=bottom){footer.height=bottom;navigationInset.setLayoutParams(footer);}
-            view.setPadding(bars.left,bars.top,bars.right,typing?keyboard:0);return insets.consumeSystemWindowInsets();
+            view.setPadding(bars.left,bars.top,bars.right,typing?keyboard:wide?bars.bottom:0);return insets.consumeSystemWindowInsets();
         });
-        setContentView(container);container.requestApplyInsets();
-        com.google.android.material.appbar.MaterialToolbar toolbar=new com.google.android.material.appbar.MaterialToolbar(this);
+        setContentView(screen);
+        toolbar = new MaterialToolbar(this);
         toolbar.setTitle(R.string.app_name);container.addView(toolbar,new LinearLayout.LayoutParams(-1,-2));setSupportActionBar(toolbar);
+        selectionToolbar = new MaterialToolbar(this);
+        selectionToolbar.setBackgroundColor(MaterialColors.getColor(selectionToolbar,
+            com.google.android.material.R.attr.colorSurfaceContainer));
+        selectionToolbar.setNavigationIcon(R.drawable.ic_close);
+        selectionToolbar.setNavigationContentDescription(R.string.drive_cancel_selection);
+        selectionToolbar.setNavigationOnClickListener(view -> clearDownloadSelection());
+        selectionToolbar.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        downloadSelected = selectionToolbar.getMenu().add(R.string.drive_download_selected).setIcon(R.drawable.ic_download);
+        downloadSelected.setIconTintList(getColorStateList(R.color.preference_accessory));
+        downloadSelected.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
+        downloadSelected.setOnMenuItemClickListener(item -> { downloadSelection(); return true; });
+        container.addView(selectionToolbar, new LinearLayout.LayoutParams(-1, -2));
         connectionIndicator=(MaterialButton)getLayoutInflater().inflate(R.layout.view_connection_indicator,container,false);
         connectionIndicator.setOnClickListener(v->startActivity(AppScreens.intent(this,ConnectionActivity.class)));container.addView(connectionIndicator);
         LinearLayout root=column();root.setPadding(0,0,dp(8),0);root.setFocusableInTouchMode(true);
@@ -275,8 +334,8 @@ public final class DriveActivity extends AppCompatActivity {
             }
         });
         signInPanel=column();signInPanel.setPadding(dp(24),dp(24),dp(24),dp(24));
-        signInTitle=label("连接你的 Google Drive",24);signInTitle.setAccessibilityHeading(true);signInPanel.addView(signInTitle);
-        explanation = label("浏览、预览和下载云盘文件。默认只读，按需开启文件管理。", 16);
+        signInTitle=materialLabel(com.google.android.material.R.attr.textAppearanceHeadlineSmall);signInTitle.setAccessibilityHeading(true);signInPanel.addView(signInTitle);
+        explanation = materialLabel(com.google.android.material.R.attr.textAppearanceBodyLarge);
         explanation.setPadding(0,dp(16),0,dp(12));
         signInPanel.addView(explanation);
         connect = button(R.string.drive_connect);
@@ -285,37 +344,29 @@ public final class DriveActivity extends AppCompatActivity {
 
         queryRow = new LinearLayout(this);
         queryRow.setGravity(Gravity.CENTER_VERTICAL);
-        searchField = new TextInputLayout(this);
-        searchField.setHintEnabled(false);
-        search = new TextInputEditText(searchField.getContext());
+        searchField = (TextInputLayout) getLayoutInflater().inflate(R.layout.view_drive_search, queryRow, false);
+        search = searchField.getEditText();
         search.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(200)});
-        search.setText(activeSearch);search.setHint(getString(currentView==DriveApi.View.FOLDER?R.string.drive_search_hint:R.string.drive_search_all));
-        search.setSingleLine(true); search.setTextSize(16); search.setMinHeight(dp(48));
-        search.setInputType(android.text.InputType.TYPE_CLASS_TEXT);
-        search.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
-        search.setOnEditorActionListener((v, action, event) -> {
+        search.setText(activeSearch);
+        search.setHint(getString(currentView == DriveApi.View.FOLDER ? R.string.drive_search_hint : R.string.drive_search_all));
+        search.setOnEditorActionListener((view, action, event) -> {
             if (action != EditorInfo.IME_ACTION_SEARCH) return false;
-            startSearch(); return true;
+            startSearch();
+            return true;
         });
-        searchField.setBoxBackgroundMode(TextInputLayout.BOX_BACKGROUND_FILLED);
-        searchField.setBoxBackgroundColor(com.google.android.material.color.MaterialColors.getColor(this,com.google.android.material.R.attr.colorSurfaceContainerHigh,android.graphics.Color.LTGRAY));
-        searchField.setBoxCornerRadii(dp(28),dp(28),dp(28),dp(28));
-        searchField.setBoxStrokeWidth(0);searchField.setBoxStrokeWidthFocused(0);
         searchField.setStartIconDrawable(R.drawable.ic_search);
         searchField.setStartIconContentDescription(getString(R.string.drive_search));
         searchField.setStartIconOnClickListener(v->startSearch());
-        searchField.setEndIconMode(TextInputLayout.END_ICON_CLEAR_TEXT);
-        searchField.addView(search, new LinearLayout.LayoutParams(-1,-2));
         searchField.setEndIconOnClickListener(v -> clearSearch());
         queryRow.addView(searchField, new LinearLayout.LayoutParams(0,-2,1));
         queryRow.setPadding(dp(16),0,dp(16),dp(8));container.addView(queryRow);
-        location = label(folderName,16);
+        location = materialLabel(com.google.android.material.R.attr.textAppearanceTitleMedium);
+        location.setText(folderName);
         location.setPadding(0,dp(8),0,dp(8));
         location.setAccessibilityHeading(true);
         location.setCompoundDrawablesRelativeWithIntrinsicBounds(0,0,R.drawable.ic_expand,0);
         location.setCompoundDrawablePadding(dp(8));
         location.setCompoundDrawableTintList(ColorStateList.valueOf(com.google.android.material.color.MaterialColors.getColor(this,com.google.android.material.R.attr.colorOnSurfaceVariant,android.graphics.Color.GRAY)));
-        location.setTypeface(android.graphics.Typeface.DEFAULT,android.graphics.Typeface.BOLD);
         location.setMinHeight(dp(48));location.setGravity(Gravity.CENTER_VERTICAL);
         location.setTooltipText(getString(R.string.drive_choose_library));
         location.setOnClickListener(v->chooseLibrary());
@@ -326,9 +377,10 @@ public final class DriveActivity extends AppCompatActivity {
         up.setOnClickListener(v -> goUp());
         pathRow.addView(up,new LinearLayout.LayoutParams(dp(48),-2));root.addView(pathRow);pathPanel=pathRow;
         root.setPadding(dp(20),0,dp(20),dp(8));
-        loadingIndicator = new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);loadingIndicator.setIndeterminate(true);
-        container.addView(loadingIndicator, new LinearLayout.LayoutParams(-1,dp(4)));
-        message = label("",14);
+        loadingIndicator = new LinearProgressIndicator(this);
+        loadingIndicator.setIndeterminate(true);
+        container.addView(loadingIndicator, new LinearLayout.LayoutParams(-1,-2));
+        message = materialLabel(com.google.android.material.R.attr.textAppearanceBodyMedium);
         message.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         message.setPadding(dp(20),dp(8),dp(20),dp(8));
         container.addView(message);
@@ -342,26 +394,36 @@ public final class DriveActivity extends AppCompatActivity {
         more = button(R.string.drive_more);
         more.setOnClickListener(v -> load(true));
         footer.addView(more,new LinearLayout.LayoutParams(-1,-2));
-        transfer = label("",14);transfer.setMaxLines(2);transfer.setEllipsize(TextUtils.TruncateAt.END);
-        transfer.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
-        transferPanel=column();transferPanel.setPadding(dp(16),dp(12),dp(16),dp(8));
-        transferPanel.setBackground(new dev.gdirect.lite.ui.BrowserSurfaces(this).dock());
-        transferPanel.addView(transfer);
-        transferProgress=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);transferProgress.setMax(1000);
-        transferPanel.addView(transferProgress,new LinearLayout.LayoutParams(-1,dp(4)));
-        LinearLayout transferActions=new LinearLayout(this);
-        transferDetails=button(R.string.drive_transfer_open);
-        transferDetails.setOnClickListener(v->startActivity(AppScreens.intent(this,TransferActivity.class)));
-        transferActions.addView(transferDetails,new LinearLayout.LayoutParams(0,-2,1));
-        cancelTransfer=button(R.string.drive_cancel_transfer);
-        cancelTransfer.setOnClickListener(v->{
-            if(!DownloadService.snapshot.active){dismissedTransfer=DownloadService.snapshot;transferPanel.setVisibility(View.GONE);return;}
-            try{startService(new Intent(this,DownloadService.class).setAction(DownloadService.ACTION_STOP));}
-            catch(RuntimeException failed){message.setText(R.string.drive_cancel_failed);}
+        transferPanel = column();
+        transferPanel.addView(new MaterialDivider(this), new LinearLayout.LayoutParams(-1, -2));
+        LinearLayout transferContent = column();
+        transferContent.setPadding(dp(16), dp(12), dp(16), dp(4));
+        transferPanel.addView(transferContent);
+        transfer = materialLabel(com.google.android.material.R.attr.textAppearanceBodyMedium);
+        transfer.setMaxLines(3);
+        transfer.setEllipsize(TextUtils.TruncateAt.END);
+        transferContent.addView(transfer);
+        transferProgress = new LinearProgressIndicator(this);
+        transferProgress.setContentDescription(getString(R.string.ui_current_transfer));
+        transferProgress.setMax(1000);
+        LinearLayout.LayoutParams progressParams = new LinearLayout.LayoutParams(-1, -2);
+        progressParams.topMargin = dp(8);
+        transferContent.addView(transferProgress, progressParams);
+        LinearLayout transferActions = new LinearLayout(this);
+        Button cancelTransfer = button(R.string.drive_cancel_transfer);
+        cancelTransfer.setOnClickListener(view -> {
+            if (!DownloadService.snapshot.active) return;
+            try { startService(new Intent(this, DownloadService.class).setAction(DownloadService.ACTION_STOP)); }
+            catch (RuntimeException failed) { message.setText(R.string.drive_cancel_failed); }
         });
-        LinearLayout.LayoutParams cancelParams=new LinearLayout.LayoutParams(0,-2,1);cancelParams.setMarginStart(dp(8));
-        transferActions.addView(cancelTransfer,cancelParams);transferPanel.addView(transferActions);
-        transfer.setVisibility(View.GONE);transferProgress.setVisibility(View.GONE);transferDetails.setVisibility(View.GONE);cancelTransfer.setVisibility(View.GONE);
+        transferActions.addView(cancelTransfer, new LinearLayout.LayoutParams(0, -2, 1));
+        Button transferDetails = button(R.string.drive_transfer_open);
+        transferDetails.setOnClickListener(view -> openTransfers());
+        LinearLayout.LayoutParams detailsParams = new LinearLayout.LayoutParams(0, -2, 1);
+        detailsParams.setMarginStart(dp(8));
+        transferActions.addView(transferDetails, detailsParams);
+        transferContent.addView(transferActions);
+        transferPanel.setVisibility(View.GONE);
         fileList.addFooterView(footer, null, false);
         fileList.setAdapter(adapter);
         fileList.setDivider(null);fileList.setClipToPadding(false);fileList.setPadding(dp(4),0,dp(4),dp(96));
@@ -369,32 +431,16 @@ public final class DriveActivity extends AppCompatActivity {
         content.addView(fileList,new android.widget.FrameLayout.LayoutParams(-1,-1));
         signInScroll=new android.widget.ScrollView(this);signInScroll.setFillViewport(true);signInScroll.addView(signInPanel);
         content.addView(signInScroll,new android.widget.FrameLayout.LayoutParams(-1,-1));
-        create=new com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton(this);
-        create.setText(R.string.drive_create);create.setIconResource(R.drawable.ic_add);
-        create.setContentDescription(getString(R.string.drive_create));
-        create.setOnClickListener(v->new MaterialAlertDialogBuilder(this).setTitle(R.string.drive_create)
-            .setItems(new String[]{getString(R.string.drive_upload),getString(R.string.drive_new_folder)},(dialog,n)->{if(n==0)chooseUpload();else editName(null);}).show());
-        android.widget.FrameLayout.LayoutParams floating=new android.widget.FrameLayout.LayoutParams(-2,-2,Gravity.BOTTOM|Gravity.END);
-        floating.setMargins(dp(16),dp(16),dp(16),dp(16));content.addView(create,floating);
-        container.addView(content,new LinearLayout.LayoutParams(-1,0,1));
-        selectionPanel=column();selectionPanel.setPadding(dp(16),dp(12),dp(16),dp(8));
-        selectionPanel.setBackground(new dev.gdirect.lite.ui.BrowserSurfaces(this).dock());
-        selectionCount=label("",16);
-        selectionCount.setTypeface(android.graphics.Typeface.DEFAULT,android.graphics.Typeface.BOLD);
-        selectionCount.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
-        selectionPanel.addView(selectionCount);
-        LinearLayout selectionActions=new LinearLayout(this);
-        Button cancelSelection=button(R.string.drive_cancel_selection);
-        cancelSelection.setOnClickListener(v->clearDownloadSelection());
-        selectionActions.addView(cancelSelection,new LinearLayout.LayoutParams(0,-2,1));
-        downloadSelected=button(R.string.drive_download_selected);
-        downloadSelected.setOnClickListener(v->downloadSelection());
-        LinearLayout.LayoutParams downloadParams=new LinearLayout.LayoutParams(0,-2,1);downloadParams.setMarginStart(dp(12));
-        selectionActions.addView(downloadSelected,downloadParams);
-        selectionPanel.addView(selectionActions);
-        container.addView(selectionPanel,new LinearLayout.LayoutParams(-1,-2));
-        container.addView(transferPanel,new LinearLayout.LayoutParams(-1,-2));
-        navigation=new com.google.android.material.bottomnavigation.BottomNavigationView(this);
+        upload = new ExtendedFloatingActionButton(this);
+        upload.setText(R.string.drive_upload);
+        upload.setIconResource(R.drawable.ic_upload);
+        upload.setOnClickListener(view -> chooseUpload());
+        android.widget.FrameLayout.LayoutParams floating = new android.widget.FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.END);
+        floating.setMargins(dp(16), dp(16), dp(16), dp(16));
+        content.addView(upload, floating);
+        container.addView(content, new LinearLayout.LayoutParams(-1, 0, 1));
+        container.addView(transferPanel, new LinearLayout.LayoutParams(-1, -2));
+        navigation = wide ? new NavigationRailView(this) : new BottomNavigationView(this);
         navigation.setLabelVisibilityMode(com.google.android.material.navigation.NavigationBarView.LABEL_VISIBILITY_LABELED);
         navigation.getMenu().add(0,101,0,R.string.drive_nav_home).setIcon(R.drawable.ic_home);
         navigation.getMenu().add(0,104,3,R.string.drive_nav_files).setIcon(R.drawable.ic_folder);
@@ -403,9 +449,13 @@ public final class DriveActivity extends AppCompatActivity {
             navigate(item.getItemId()==101?DriveApi.View.RECENT:DriveApi.View.FOLDER);return true;
         });
         navigation.setOnItemReselectedListener(item->{if(!navigationSelection.isSyncing()&&!loading&&!editing&&DriveSession.INSTANCE.connected())load(false);});
-        container.addView(navigation,new LinearLayout.LayoutParams(-1,-2));
-        container.addView(navigationInset);
-        container.requestApplyInsets();
+        if (wide) {
+            layout.addView(navigation, 0, new LinearLayout.LayoutParams(-2, -1));
+        } else {
+            container.addView(navigation, new LinearLayout.LayoutParams(-1, -2));
+            container.addView(navigationInset);
+        }
+        screen.requestApplyInsets();
         updateControls();
         if (DriveSession.INSTANCE.connected()) {if(editing)message.setText(R.string.drive_editing);else load(false);}
         else message.setText(GoogleAuthorization.revoking.get()?getString(R.string.drive_revoking):"");
@@ -475,15 +525,22 @@ public final class DriveActivity extends AppCompatActivity {
     @Override protected void onActivityResult(int request, int resultCode, Intent data) {
         super.onActivityResult(request,resultCode,data);
         if(request==703) {
-            if(resultCode!=RESULT_OK||data==null||data.getData()==null)return;
-            if(uploadParent==null||DownloadService.snapshot.active){message.setText(R.string.drive_download_busy);return;}
             try {
+                if (resultCode != RESULT_OK || data == null || data.getData() == null) return;
+                if (uploadParent == null || DownloadService.snapshot.active) {
+                    message.setText(R.string.drive_download_busy);
+                    return;
+                }
                 DriveSession.Lease lease=DriveSession.INSTANCE.lease();lease.requireWrite();
                 if(lease.id()!=uploadSession)throw new DriveSession.AuthorizationRequired();
                 Intent transfer=new Intent(this,DownloadService.class).setAction(DownloadService.ACTION_START)
                     .putExtra(DownloadService.EXTRA_UPLOAD_URI,data.getData().toString()).putExtra(DownloadService.EXTRA_UPLOAD_PARENT,uploadParent)
                     .putExtra(DownloadService.EXTRA_DRIVE_SESSION,uploadSession);
-                startForegroundService(transfer);message.setText(R.string.drive_upload_started);
+                startForegroundService(transfer);
+                if (android.os.Build.VERSION.SDK_INT >= 33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)
+                    != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                    requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 702);
+                }
             } catch(IOException|RuntimeException error){message.setText(R.string.drive_upload_failed);}
             finally{uploadParent=null;uploadSession=-1;}
             return;
@@ -584,19 +641,17 @@ public final class DriveActivity extends AppCompatActivity {
         signInTitle.setText(restoring?"正在恢复账户连接":authorizing?"正在连接 Google 账户":"连接你的 Google Drive");
         explanation.setText(restoring?"已记住你的账户，正在恢复访问权限。":authorizing?"请在 Google 页面完成确认。":"浏览、预览和下载云盘文件。默认只读，按需开启文件管理。");
         message.setVisibility(!wasConnected&&(restoring||authorizing)||message.getText().length()==0?View.GONE:View.VISIBLE);
-        queryRow.setVisibility(wasConnected ? View.VISIBLE : View.GONE);
+        searchField.setEnabled(wasConnected && !loading && !editing);
         if(navigation!=null) {
             navigationSelection.sync(navigation.getSelectedItemId(),currentView==DriveApi.View.RECENT?101:104,navigation::setSelectedItemId);
             for(int i=0;i<navigation.getMenu().size();i++)navigation.getMenu().getItem(i).setEnabled(wasConnected&&!editing&&!authorizing);
         }
-        if(create!=null){create.setVisibility(wasConnected&&currentView==DriveApi.View.FOLDER?View.VISIBLE:View.GONE);create.setEnabled(!loading&&!editing&&!DownloadService.snapshot.active);}
 
         location.setVisibility(wasConnected ? View.VISIBLE : View.GONE);
         boolean library=currentView!=DriveApi.View.RECENT;
         location.setClickable(library&&!editing);
         location.setCompoundDrawablesRelativeWithIntrinsicBounds(0,0,library?R.drawable.ic_expand:0,0);
         location.setTooltipText(library?getString(R.string.drive_choose_library):null);
-        search.setEnabled(wasConnected && !loading&&!editing);
         up.setVisibility(parents.isEmpty() ? View.GONE : View.VISIBLE);
         up.setEnabled(!loading&&!editing);
         more.setVisibility(nextPage.isEmpty() ? View.GONE : View.VISIBLE);
@@ -612,6 +667,7 @@ public final class DriveActivity extends AppCompatActivity {
 
     private void navigate(DriveApi.View selected) {
         if(editing||!DriveSession.INSTANCE.connected())return;
+        if (transferFeedback != null) transferFeedback.dismiss();
         currentView=selected;currentDrive="";parents.clear();folder="root";activeSearch="";search.setText("");
         folderName=getResources().getStringArray(R.array.drive_views)[selected.ordinal()];location.setText(folderName);
         search.setHint(getString(selected==DriveApi.View.FOLDER?R.string.drive_search_hint:R.string.drive_search_all));
@@ -703,7 +759,7 @@ public final class DriveActivity extends AppCompatActivity {
                     retainedSelection.loaded(context);
                     reconnect.succeeded();
                     loading = false; adapter.notifyDataSetChanged(); updateControls();
-                    message.setText(files.isEmpty() ? getString(R.string.drive_empty) : "");
+                    message.setText(files.isEmpty() ? getString(activeSearch.isEmpty() ? R.string.drive_empty : R.string.drive_search_empty) : "");
                     DiagnosticLog.get().record(DiagnosticLog.Event.LIST_DISPLAYED,logOperation,"www.googleapis.com",null,null,DiagnosticLog.elapsed(logStart),0,null);
                 });
             } catch (IOException error) {
@@ -801,11 +857,24 @@ public final class DriveActivity extends AppCompatActivity {
     }
     private void updateSelectionPanel() {
         int count=downloadSelection.size();
-        selectionPanel.setVisibility(count==0?View.GONE:View.VISIBLE);
-        selectionCount.setText(getString(R.string.drive_selected_count,count));
-        if(create!=null)create.setVisibility(count==0&&wasConnected&&currentView==DriveApi.View.FOLDER?View.VISIBLE:View.GONE);
-        if(count>0)transferPanel.setVisibility(View.GONE);
-        downloadSelected.setEnabled(count>0&&!loading&&!editing&&!DownloadService.snapshot.active);
+        boolean selecting = count > 0;
+        toolbar.setVisibility(selecting ? View.GONE : View.VISIBLE);
+        selectionToolbar.setVisibility(selecting ? View.VISIBLE : View.GONE);
+        if (selecting) selectionToolbar.setTitle(getString(R.string.drive_selected_count, count));
+        queryRow.setVisibility(wasConnected && !selecting ? View.VISIBLE : View.GONE);
+        connectionIndicator.setVisibility(selecting ? View.GONE : View.VISIBLE);
+        boolean canUploadHere = wasConnected && currentView == DriveApi.View.FOLDER && !selecting;
+        upload.setVisibility(canUploadHere ? View.VISIBLE : View.GONE);
+        upload.setEnabled(!loading && !editing && !DownloadService.snapshot.active);
+        int bottomPadding = dp(canUploadHere ? 88 : 8);
+        if (fileList.getPaddingBottom() != bottomPadding) {
+            fileList.setPadding(fileList.getPaddingLeft(), 0, fileList.getPaddingRight(), bottomPadding);
+        }
+        if (selecting) {
+            transferPanel.setVisibility(View.GONE);
+            if (transferFeedback != null) transferFeedback.dismiss();
+        }
+        downloadSelected.setEnabled(selecting && !loading && !editing && !DownloadService.snapshot.active);
     }
     private void openShortcut(DriveApi.FileEntry entry) {
         if(loading||editing)return;
@@ -846,10 +915,13 @@ public final class DriveActivity extends AppCompatActivity {
         if(DownloadService.snapshot.active){message.setText(R.string.drive_download_busy);return;}
         try{uploadSession=DriveSession.INSTANCE.lease().id();}catch(IOException e){clearBrowser();return;}
         uploadParent=folder;
-        if(android.os.Build.VERSION.SDK_INT>=33&&checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)!=android.content.pm.PackageManager.PERMISSION_GRANTED)
-            requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS},702);
         Intent picker=new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*").addCategory(Intent.CATEGORY_OPENABLE);
-        try{startActivityForResult(picker,703);}catch(RuntimeException e){message.setText(R.string.drive_upload_failed);uploadParent=null;}
+        try { startActivityForResult(picker, 703); }
+        catch (RuntimeException error) {
+            uploadParent = null;
+            uploadSession = -1;
+            message.setText(R.string.drive_upload_failed);
+        }
     }
     private boolean managementReady() {
         if(!DriveSession.INSTANCE.connected()){clearBrowser();return false;}
@@ -1041,7 +1113,8 @@ public final class DriveActivity extends AppCompatActivity {
         private final class Row {
             final LinearLayout root=new LinearLayout(DriveActivity.this);
             final LinearLayout content=column();
-            final TextView name=label("",16),detail=label("",14);
+            final TextView name = materialLabel(com.google.android.material.R.attr.textAppearanceBodyLarge);
+            final TextView detail = materialLabel(com.google.android.material.R.attr.textAppearanceBodyMedium);
             final android.widget.ImageView icon=new android.widget.ImageView(DriveActivity.this);
             final com.google.android.material.checkbox.MaterialCheckBox choice=new com.google.android.material.checkbox.MaterialCheckBox(DriveActivity.this);
             final androidx.appcompat.widget.AppCompatImageButton more=new androidx.appcompat.widget.AppCompatImageButton(DriveActivity.this);
@@ -1071,11 +1144,14 @@ public final class DriveActivity extends AppCompatActivity {
             row.name.setText(entry.name);
             boolean selecting=!downloadSelection.isEmpty(), selected=downloadSelection.containsKey(entry.id);
             row.root.setBackground(new dev.gdirect.lite.ui.BrowserSurfaces(DriveActivity.this).selection(selected));
-            row.choice.setOnCheckedChangeListener(null);row.choice.setChecked(selected);
+            row.choice.setChecked(selected);
             row.choice.setVisibility(selecting?View.VISIBLE:View.GONE);row.icon.setVisibility(selecting?View.GONE:View.VISIBLE);
             row.choice.setEnabled(!loading&&!editing&&entry.downloadable&&!DownloadService.snapshot.active);
             row.choice.setContentDescription(getString(R.string.drive_action_named,getString(R.string.drive_select_for_download),entry.name));
-            row.choice.setOnCheckedChangeListener((button,checked)->toggleDownloadSelection(entry));
+            row.choice.setOnClickListener(view -> {
+                toggleDownloadSelection(entry);
+                row.choice.setChecked(downloadSelection.containsKey(entry.id));
+            });
             row.icon.setImageResource(entry.folder?R.drawable.ic_folder:entry.mime.startsWith("image/")?R.drawable.ic_image:entry.mime.startsWith("video/")?R.drawable.ic_video:R.drawable.ic_file);
             row.icon.setImageTintList(ColorStateList.valueOf(com.google.android.material.color.MaterialColors.getColor(DriveActivity.this,entry.folder?com.google.android.material.R.attr.colorOnSurfaceVariant:androidx.appcompat.R.attr.colorPrimary,android.graphics.Color.GRAY)));
             boolean previewable=entry.previewable();
@@ -1090,7 +1166,8 @@ public final class DriveActivity extends AppCompatActivity {
             if (selecting&&entry.downloadable) descriptionAction=selected?R.string.drive_deselect_file:R.string.drive_select_for_download;
             row.content.setContentDescription(getString(R.string.drive_action_named,getString(descriptionAction),entry.name+" · "+detail));
             row.name.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);row.detail.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-            row.content.setEnabled(!loading&&!editing&&(!selecting||entry.downloadable));row.content.setFocusable(true);
+            row.content.setEnabled(!loading && !editing && (!selecting || row.choice.isEnabled()));
+            row.content.setFocusable(true);
             row.content.setSelected(selected);
             androidx.core.view.ViewCompat.setStateDescription(row.content,selecting?getString(selected?R.string.ui_selected:R.string.ui_not_selected):null);
             row.name.setAlpha(selecting&&!entry.downloadable?0.5f:1f);
@@ -1122,15 +1199,18 @@ public final class DriveActivity extends AppCompatActivity {
     }
 
     @Override public boolean onCreateOptionsMenu(Menu menu) {
-        menu.add(1,6,0,R.string.drive_refresh);
-        menu.add(1,10,1,R.string.drive_sort);
-        menu.add(2,13,2,R.string.drive_public_download);
-        menu.add(2,9,3,R.string.drive_transfer_details);
-        menu.add(3,11,4,R.string.settings_title);
+        menu.add(1, 15, 0, R.string.drive_new_folder);
+        menu.add(1,6,1,R.string.drive_refresh);
+        menu.add(1,10,2,R.string.drive_sort);
+        menu.add(2,13,3,R.string.drive_public_download);
+        menu.add(2,9,4,R.string.drive_transfer_details);
+        menu.add(3,11,5,R.string.settings_title);
         menu.setGroupDividerEnabled(true);
         return true;
     }
     @Override public boolean onPrepareOptionsMenu(Menu menu) {
+        menu.findItem(15).setVisible(DriveSession.INSTANCE.connected() && currentView == DriveApi.View.FOLDER)
+            .setEnabled(!loading && !editing && !DownloadService.snapshot.active);
         menu.findItem(6).setEnabled(DriveSession.INSTANCE.connected()&&!loading&&!editing&&!authorizing);
         menu.findItem(10).setEnabled(DriveSession.INSTANCE.connected()&&!loading&&!editing&&currentView!=DriveApi.View.DRIVES);
         return super.onPrepareOptionsMenu(menu);
@@ -1139,7 +1219,11 @@ public final class DriveActivity extends AppCompatActivity {
         if(item.getItemId()==13){startActivity(AppScreens.intent(this,MainActivity.class));return true;}
         if (item.getItemId() == android.R.id.home) { if(!activeSearch.isEmpty())clearSearch();else goUp(); return true; }
         if(item.getItemId()==6){load(false);return true;}
-        if(item.getItemId()==9){startActivity(AppScreens.intent(this,TransferActivity.class));return true;}
+        if (item.getItemId() == 9) { openTransfers(); return true; }
+        if (item.getItemId() == 15) {
+            if (currentView == DriveApi.View.FOLDER && !DownloadService.snapshot.active) editName(null);
+            return true;
+        }
         if(item.getItemId()==10){
             new MaterialAlertDialogBuilder(this).setTitle(R.string.drive_sort)
                 .setSingleChoiceItems(R.array.drive_sorts,currentSort.ordinal(),(dialog,n)->{
@@ -1202,6 +1286,8 @@ public final class DriveActivity extends AppCompatActivity {
     }
     @Override protected void onPause() { handler.removeCallbacks(ticker); super.onPause(); }
     @Override protected void onDestroy() {
-        requestVersion++; if (listing != null) listing.cancel(true); network.shutdownNow(); handler.removeCallbacksAndMessages(null); super.onDestroy();
+        requestVersion++; if (listing != null) listing.cancel(true); network.shutdownNow(); handler.removeCallbacksAndMessages(null);
+        if (transferFeedback != null) transferFeedback.dismiss();
+        super.onDestroy();
     }
 }

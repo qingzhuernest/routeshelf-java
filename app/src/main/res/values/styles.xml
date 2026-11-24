@@ -54,7 +54,7 @@
         <item name="materialButtonOutlinedStyle">@style/Widget.RouteShelfJava.Button.Outlined</item>
         <item name="borderlessButtonStyle">@style/Widget.RouteShelfJava.Button.Text</item>
         <item name="bottomNavigationStyle">@style/Widget.RouteShelfJava.Navigation</item>
-        <item name="extendedFloatingActionButtonStyle">@style/Widget.RouteShelfJava.NewFile</item>
+        <item name="extendedFloatingActionButtonStyle">@style/Widget.Material3.ExtendedFloatingActionButton.Icon.Primary</item>
     </style>
     <style name="MainTheme" parent="DriveTheme">
         <item name="windowActionBar">false</item>
@@ -79,15 +79,5 @@
     </style>
     <style name="Widget.RouteShelfJava.Navigation.Indicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
         <item name="android:color">?attr/colorSecondaryContainer</item>
-    </style>
-    <style name="Widget.RouteShelfJava.NewFile" parent="Widget.Material3.ExtendedFloatingActionButton.Icon.Primary">
-        <item name="shapeAppearance">@style/ShapeAppearance.RouteShelfJava.NewFile</item>
-        <item name="backgroundTint">@color/action_container</item>
-        <item name="android:textColor">@color/action_content</item>
-        <item name="iconTint">@color/action_content</item>
-    </style>
-    <style name="ShapeAppearance.RouteShelfJava.NewFile" parent="">
-        <item name="cornerFamily">rounded</item>
-        <item name="cornerSize">16dp</item>
     </style>
 </resources>

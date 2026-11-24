@@ -25,9 +25,4 @@ public final class BrowserSurfaces {
             new InsetDrawable(shape,dp(8),dp(3),dp(8),dp(3)),
             new InsetDrawable(mask,dp(8),dp(3),dp(8),dp(3)));
     }
-    public Drawable dock() {
-        GradientDrawable shape=new GradientDrawable();shape.setCornerRadius(dp(16));
-        shape.setColor(color(R.attr.colorSurface));shape.setStroke(dp(1),color(R.attr.colorOutlineVariant));
-        return new InsetDrawable(shape,dp(8),dp(2),dp(8),dp(2));
-    }
 }
